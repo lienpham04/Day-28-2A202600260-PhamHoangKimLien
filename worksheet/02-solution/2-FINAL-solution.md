@@ -43,32 +43,89 @@ Câu hỏi phụ:
 
 ### Trả lời
 
-- **Cách làm chốt**: Build / Buy / Boost / Partner
-- **Lý do CẦN (không phải thích), 2–3 câu**: [...]
-- **Vì sao KHÔNG "Build từ số 0"**: [...]
-- **Tool / API / vendor cần + ước lượng chi phí thô** (budget nhỏ, ưu tiên sẵn có): [...]
+- **Cách làm chốt**: **Boost** — LLM API (Claude/GPT) + prompt template cố định
+
+- **Lý do CẦN (không phải thích), 2–3 câu**: Recap sau buổi live không phải lợi thế cạnh tranh cốt lõi của AI20k — đây là productivity layer. Nhóm không có AI engineer để train model riêng, và tl;dv/Fireflies đã chứng minh template cố định hoạt động tốt cho dạng bài này. Boost với LLM API cho phép demo ngay trong buổi hôm nay với transcript mẫu, không cần infrastructure.
+
+- **Vì sao KHÔNG "Build từ số 0"**: Đã có sẵn LLM API đủ mạnh để summarize transcript chất lượng tốt. Build model summarization riêng tốn nhiều tháng, vượt xa ngân sách và timeline 6 tuần pilot. Không có lý do kỹ thuật nào đòi hỏi model riêng cho bài toán này.
+
+- **Tool / API / vendor cần + ước lượng chi phí thô**:
+  - Claude API (Haiku) hoặc GPT-4o-mini: ~$0.003/buổi (transcript ~10,000 tokens × $0.25/1M tokens 🧮) → 20 buổi pilot ≈ **$0.06 API cost**
+  - Chi phí thật: **thời gian người** — ~3 giờ prompt engineering ban đầu + ~5–10 phút instructor review/buổi
+  - Không cần subscription tool bên ngoài, không cần server riêng
 
 ## Phần B — Data & ai review (cách làm này cần gì để chạy được)
 
 | Cần gì | Có sẵn trong AI20k? | Trong lab dùng (mẫu/giả định) | Privacy? |
 |---|---|---|---|
-| Data: | | | |
-| Data: | | | |
+| Data: Discord log của buổi live | Có — Discord channel lớp live | Dùng log mẫu ẩn danh (xóa tên người hỏi) | Cần lọc câu hỏi riêng tư trước khi đưa vào LLM |
+| Data: Transcript / recording buổi live | Chưa chắc — cần verify instructor có bật record không | Dùng transcript mẫu tự tạo từ nội dung D28 | Transcript chứa giọng nói — chỉ dùng text, không lưu audio |
+| Data: Slide agenda / outline buổi | Có — slide skeleton có sẵn trong LMS | Dùng slide D28 thật | Không nhạy cảm |
 
-- **Output nào rủi ro cao** (sai gây hậu quả): [...]
-- **Ai review + bao nhiêu mẫu + pass/fail theo gì**: [...]
-- **Có cần citation / nói "không biết" khi thiếu nguồn không**: [...]
+- **Output nào rủi ro cao**: Recap tóm sai nội dung giảng (key ideas sai concept) → học viên hiểu nhầm kiến thức. Đây là output rủi ro cao nhất vì ảnh hưởng trực tiếp đến học thuật.
+- **Ai review + bao nhiêu mẫu + pass/fail theo gì**: Instructor giảng buổi đó review **100% bản nháp** trước khi post — không sample. Pass: key ideas đúng concept, action items có thể thực hiện được, không có câu nào bịa nội dung. Fail: sai concept, thiếu >2 key ideas quan trọng, hoặc có thông tin không có trong buổi giảng.
+- **Có cần citation không**: Có — key ideas phải ghi rõ "theo slide phần X" hoặc "theo instructor tại timestamp Y" nếu có transcript; không được viết như fact độc lập.
 
 ## Phần C — Bản vẽ trực quan (BẮT BUỘC)
 
 Chọn **1** dạng nhẹ nhất đủ rõ (xem `templates/demo-examples.md`): mockup 2–3 màn hình · user flow trước/sau · prompt flow · agent flow · 1 cặp input–output thật. Vẽ tay / ASCII / bảng đều được.
 
 ```text
-(vẽ artifact của nhóm vào đây)
+USER FLOW — Recap sau buổi live (Track 5 · Quick Win #3)
 
+TRƯỚC (current)                    SAU (với AI Boost)
+─────────────────                  ──────────────────────────────────────────
 
+[Buổi live kết thúc]               [Buổi live kết thúc]
+        │                                   │
+        ▼                                   ▼
+[Instructor tự nhớ lại]            ┌───────────────────────┐
+[viết recap thủ công]              │  INPUT (gom thủ công) │
+[~45 phút hoặc bỏ qua]            │  • Discord log buổi   │
+        │                          │  • Transcript/outline  │
+        ▼                          │  • Slide agenda       │
+[Post Discord/LMS]                 └──────────┬────────────┘
+  (hoặc không post)                           │
+                                              ▼
+                                   ┌───────────────────────┐
+                                   │  Claude API           │
+                                   │  + Prompt template:   │
+                                   │  • Key ideas (3–5)    │
+                                   │  • Câu hỏi mở         │
+                                   │  • Action items       │
+                                   └──────────┬────────────┘
+                                              │
+                                              ▼
+                                   ┌───────────────────────┐
+                                   │  Recap nháp (AI)      │
+                                   │  chưa được phép post  │
+                                   └──────────┬────────────┘
+                                              │
+                           ╔══════════════════▼════════════════╗
+                           ║  👤 INSTRUCTOR REVIEW (~5–10')   ║ ← HUMAN REVIEW
+                           ║  Kiểm: key ideas đúng concept?  ║   (bắt buộc)
+                           ║  Sửa nếu sai → Approve          ║
+                           ╚══════════════════╤════════════════╝
+                                              │ Approved
+                                              ▼
+                                   ┌───────────────────────┐
+                                   │  Post Discord / LMS   │
+                                   │  (instructor post tay)│
+                                   └───────────────────────┘
 
-Chỗ con người review (output rủi ro cao) nằm ở:
+── Cặp input–output mẫu ──────────────────────────────────────────
+
+INPUT (1 đoạn Discord log):
+  "Vì sao không tự build luôn? / Boost khác Build thế nào?
+   / Quick Win là gì? / Có cần demo chạy được không?"
+
+OUTPUT (key idea trong recap):
+  "Key idea: Chọn Build/Buy/Boost theo decision tree —
+   không tự build khi không phải lợi thế cạnh tranh cốt lõi.
+   (Theo slide Solution phase, phần Decision Tree)"
+
+Chỗ con người review (output rủi ro cao) nằm ở: bước INSTRUCTOR REVIEW —
+trước khi bất kỳ nội dung nào được gửi đến học viên.
 ```
 
 Câu hỏi phụ — một người đóng vai stakeholder nhìn 20 giây: *hiểu user làm gì, nhận lại gì, không cần giải thích thêm không? Có chỗ nào "đẹp nhưng rỗng" không?*
@@ -79,10 +136,10 @@ Câu hỏi phụ — một người đóng vai stakeholder nhìn 20 giây: *hi�
 
 | Hạng mục | Xong? |
 |---|---|
-| Cách làm có lý do CẦN, không phải "mặc định tự build" | / |
-| Nói rõ data cần + ai review output rủi ro cao | / |
-| Có ≥1 bản vẽ trực quan, người ngoài hiểu trong ~20 giây | / |
-| Có đánh dấu chỗ con người review | / |
+| Cách làm có lý do CẦN, không phải "mặc định tự build" | Có — Boost vì không phải lợi thế cốt lõi, LLM API đủ mạnh |
+| Nói rõ data cần + ai review output rủi ro cao | Có — Discord log + transcript + slide; instructor review 100% |
+| Có ≥1 bản vẽ trực quan, người ngoài hiểu trong ~20 giây | Có — user flow trước/sau + cặp input–output mẫu |
+| Có đánh dấu chỗ con người review | Có — bước INSTRUCTOR REVIEW đánh dấu rõ trong flow |
 
 ⚑ Coach kiểm tra ở Mốc 3: *"Stakeholder nhìn vào đâu để hiểu flow? Mockup/sketch/demo đâu?"* Chỉ nói bằng chữ = chưa qua.
 
